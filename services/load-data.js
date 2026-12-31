@@ -11,7 +11,10 @@ const sections = lessons.map((_, i) => {
     let page = (i * 2) + 1;
     section.querySelector(".topline > .folio").textContent = page < 10 ? "0" + page : page;
     page += 1;
-    section.querySelector(".right-topline > .right-folio").textContent = page < 10 ? "0" + page : page;
+    section.querySelector(".right-topline > .right-folio").textContent =
+        i == lessons.length - 1
+            ? "END"
+            : page < 10 ? "0" + page : page;
 
     return section;
 });
