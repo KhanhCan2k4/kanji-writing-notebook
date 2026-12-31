@@ -1,0 +1,775 @@
+:root {
+    color-scheme: light;
+    --paper: #fffef9;
+    --desk: #e9e7df;
+    --ink: #252923;
+    --soft-ink: #6f736b;
+    --rule: #dce7ec;
+    --margin: #e7b9b5;
+    --accent: #536c5b;
+    --rule-step: 36px;
+    --highlight-peach: #ffe0d2;
+    --highlight-lemon: #ffedaa;
+    --highlight-mint: #dcefe2;
+    --highlight-lilac: #eae5fb;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    min-height: 100svh;
+    background:
+        radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, .45), transparent 60%),
+        var(--desk);
+    color: var(--ink);
+    font-family: "Nunito", "M PLUS Rounded 1c", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 650;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+}
+
+button {
+    font: inherit;
+}
+
+.desk {
+    min-height: 100svh;
+    width: 100%;
+    padding: max(14px, var(--safe-top)) 14px max(14px, var(--safe-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 2200px;
+    overflow: hidden;
+}
+
+.book {
+    touch-action: none;
+    width: min(97vw, 1500px);
+    height: min(94svh, 1020px);
+    min-height: 620px;
+    position: relative;
+    transform-style: preserve-3d;
+    perspective: 2200px;
+    filter: drop-shadow(0 14px 28px rgba(55, 54, 46, .15));
+}
+
+/* Lock input during the short content reveal; the book and paper never fade. */
+.book.is-interaction-locked {
+    pointer-events: none;
+}
+
+.spread {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    transform-style: preserve-3d;
+    background: var(--paper);
+}
+
+.spread.is-active {
+    z-index: 3;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.spread.is-under {
+    z-index: 1;
+    visibility: visible;
+    pointer-events: none;
+}
+
+.spread.is-hidden {
+    z-index: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.spread.is-turning {
+    pointer-events: none;
+}
+
+.page {
+    min-width: 0;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(to bottom,
+            transparent 0 calc(var(--rule-step) - 1px),
+            rgba(220, 231, 236, .74) calc(var(--rule-step) - 1px) var(--rule-step));
+    border: 1px solid rgba(120, 117, 103, .13);
+    transform-style: preserve-3d;
+}
+
+.left-page {
+    padding: 10mm 10mm 10mm 13mm;
+    border-right: 0;
+    border-radius: 7px 0 0 7px;
+    box-shadow: inset -12px 0 17px -18px rgba(47, 42, 33, .45), 0 2px 8px rgba(55, 54, 46, .04);
+}
+
+.right-page {
+    padding: 0;
+    border-left: 0;
+    border-radius: 0 7px 7px 0;
+    box-shadow: inset 12px 0 17px -18px rgba(47, 42, 33, .45), 0 2px 8px rgba(55, 54, 46, .04);
+    background-image: repeating-linear-gradient(to bottom,
+            transparent 0 calc(var(--rule-step) - 1px),
+            rgba(220, 231, 236, .74) calc(var(--rule-step) - 1px) var(--rule-step));
+}
+
+.book-spine {
+    position: absolute;
+    z-index: 7;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 22px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(75, 65, 48, .09), rgba(255, 255, 255, .72) 45%, rgba(75, 65, 48, .11));
+    opacity: .58;
+}
+
+.left-page::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 10mm;
+    width: 1px;
+    background: var(--margin);
+    opacity: .9;
+    pointer-events: none;
+}
+
+.topline {
+    min-height: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    color: #99948a;
+    font-family: "Nunito", "M PLUS Rounded 1c", sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .04em;
+}
+
+.folio {
+    color: #aaa397;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.lesson-notes {
+    position: relative;
+    margin-top: clamp(34px, 7vh, 86px);
+}
+
+.wordline {
+    min-height: 92px;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    column-gap: 17px;
+    row-gap: 4px;
+}
+
+.word {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+    font-size: clamp(56px, 7.2vw, 88px);
+    line-height: 1.15;
+    letter-spacing: .015em;
+    font-weight: 800;
+}
+
+.word::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -.08em;
+    right: -.09em;
+    bottom: .13em;
+    height: .34em;
+    border-radius: 10px 7px 9px 6px;
+    background: var(--highlight-peach);
+    transform: rotate(-1.8deg);
+}
+
+.reading {
+    display: inline-block;
+    padding: .12em .58em .16em;
+    border-radius: 999px;
+    background: var(--highlight-lilac);
+    color: #625a83;
+    font-family: "M PLUS Rounded 1c", sans-serif;
+    font-size: clamp(17px, 2vw, 23px);
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+
+.meaning {
+    display: inline-block;
+    width: fit-content;
+    margin-top: 4px;
+    padding: 3px 11px 5px;
+    border-radius: 7px 10px 8px 6px;
+    background: var(--highlight-mint);
+    color: #526b5c;
+    font-family: "Nunito", "M PLUS Rounded 1c", sans-serif;
+    font-size: clamp(16px, 1.8vw, 19px);
+    font-weight: 800;
+}
+
+.sentence {
+    margin-top: clamp(24px, 4vh, 42px);
+    font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+    font-size: clamp(25px, 3.1vw, 37px);
+    line-height: 1.62;
+    letter-spacing: .005em;
+    font-weight: 650;
+    max-width: 620px;
+}
+
+.sentence .focus {
+    position: relative;
+    display: inline;
+    padding: 0 .06em .02em;
+    border-radius: 5px;
+    background: linear-gradient(transparent 48%, var(--highlight-lemon) 48% 91%, transparent 91%);
+    font-weight: 800;
+}
+
+.translation {
+    margin-top: 12px;
+    font-family: "Nunito", "M PLUS Rounded 1c", sans-serif;
+    font-size: clamp(15px, 1.65vw, 18px);
+    line-height: 1.6;
+    color: #89877f;
+    font-weight: 700;
+    max-width: 590px;
+}
+
+.entry-cover {
+    position: absolute;
+    z-index: 6;
+    inset: -15px -14px -18px -14px;
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 1px solid rgba(147, 126, 73, .08);
+    border-radius: 15px 12px 16px 11px;
+    background: rgba(255, 237, 170, .97);
+    box-shadow: 0 3px 10px rgba(124, 105, 56, .08);
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity .12s ease;
+}
+
+.entry-cover[hidden] {
+    display: none;
+}
+
+.entry-cover.is-revealed {
+    opacity: 0;
+}
+
+.entry-cover:focus-visible {
+    outline: 2px solid rgba(83, 108, 91, .35);
+    outline-offset: 3px;
+}
+
+.writing-surface {
+    position: absolute;
+    inset: 10mm;
+    width: auto;
+    height: auto;
+    overflow: hidden;
+    touch-action: none;
+    cursor: crosshair;
+    background-image:
+        linear-gradient(90deg, transparent 0 34px, rgba(231, 185, 181, .82) 34px 35px, transparent 35px),
+        repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule-step) - 1px), rgba(190, 211, 221, .82) calc(var(--rule-step) - 1px) var(--rule-step));
+    background-position: 0 0;
+}
+
+.writing-surface canvas,
+.writing-surface svg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+.writing-surface svg {
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+
+.writing-surface canvas {
+    z-index: 1;
+    cursor: crosshair;
+}
+
+.right-topline {
+    position: absolute;
+    z-index: 4;
+    top: calc(10mm + 12px);
+    left: calc(10mm + 12px);
+    right: calc(10mm + 12px);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+    pointer-events: none;
+}
+
+.exercise-progress {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 14px;
+}
+
+.exercise-progress span {
+    display: block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #dedbd2;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.exercise-progress span.done {
+    background: #a9cbb5;
+}
+
+.exercise-progress span.current {
+    background: #789b84;
+    transform: scale(1.3);
+}
+
+.right-folio {
+    color: #aaa397;
+    font-family: "Nunito", sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.page-actions {
+    position: absolute;
+    left: calc(10mm + 12px);
+    bottom: calc(10mm + 12px);
+    z-index: 7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+}
+
+.action-button {
+    width: 54px;
+    height: 54px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(83, 73, 62, .10);
+    border-radius: 50%;
+    box-shadow: 0 3px 10px rgba(55, 54, 46, .10);
+    color: #5a5b50;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.action-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 13px rgba(55, 54, 46, .13);
+}
+
+.action-button:active {
+    transform: scale(.96);
+}
+
+.action-button:focus-visible {
+    outline: 3px solid rgba(83, 108, 91, .30);
+    outline-offset: 3px;
+}
+
+.action-button svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.action-button.clear {
+    background: var(--highlight-peach);
+    color: #805d51;
+}
+
+.action-button.submit {
+    background: var(--highlight-mint);
+    color: #4f705c;
+}
+
+/* A single physical leaf flips over the book spine. The opposite page stays still. */
+.page-flip-overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 14;
+    perspective: 2200px;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.page-flip-overlay.next {
+    left: 50%;
+}
+
+.page-flip-overlay.prev {
+    left: 0;
+}
+
+.page-flip-sheet {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    will-change: transform, filter;
+    filter: drop-shadow(0 2px 3px rgba(60, 52, 40, .10));
+}
+
+.page-flip-overlay.next .page-flip-sheet {
+    transform-origin: left center;
+}
+
+.page-flip-overlay.prev .page-flip-sheet {
+    transform-origin: right center;
+}
+
+.flip-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule-step) - 1px), rgba(220, 231, 236, .74) calc(var(--rule-step) - 1px) var(--rule-step));
+    border: 1px solid rgba(120, 117, 103, .16);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-shadow: inset 0 0 18px rgba(70, 60, 43, .035);
+}
+
+.flip-face.back {
+    transform: rotateY(180deg);
+}
+
+.flip-face>.page {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.flip-face .page-actions,
+.flip-face .right-topline,
+.flip-face .entry-cover,
+.flip-face .page-corner {
+    display: none !important;
+}
+
+.flip-face .writing-surface {
+    inset: 10mm;
+}
+
+.flip-face .writing-canvas-snapshot {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
+.page-flip-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--fold-shadow, 0);
+    background: linear-gradient(90deg, rgba(52, 45, 34, .22), rgba(255, 255, 255, .05) 22%, transparent 52%, rgba(55, 47, 35, .12));
+    mix-blend-mode: multiply;
+}
+
+.page-flip-overlay.prev::after {
+    transform: scaleX(-1);
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + var(--safe-bottom));
+    z-index: 30;
+    max-width: min(88vw, 420px);
+    padding: 12px 18px;
+    border: 1px solid rgba(83, 73, 62, .10);
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(55, 54, 46, .16);
+    color: #35413b;
+    font-family: "Nunito", "M PLUS Rounded 1c", sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, 12px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
+}
+
+.toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+.toast.success {
+    background: var(--highlight-mint);
+}
+
+.toast.error {
+    background: var(--highlight-peach);
+    color: #805146;
+}
+
+@media (max-width: 760px) {
+    .desk {
+        padding: max(8px, var(--safe-top)) 8px max(8px, var(--safe-bottom));
+    }
+
+    .book {
+        width: 100%;
+        height: min(96svh, 900px);
+        min-height: 570px;
+    }
+
+    .left-page {
+        padding: 10mm;
+    }
+
+    .left-page::before {
+        left: 10mm;
+    }
+
+    .lesson-notes {
+        margin-top: clamp(24px, 5vh, 50px);
+    }
+
+    .word {
+        font-size: clamp(42px, 7vw, 64px);
+    }
+
+    .wordline {
+        min-height: 70px;
+        column-gap: 8px;
+    }
+
+    .reading {
+        font-size: clamp(13px, 2vw, 17px);
+    }
+
+    .sentence {
+        font-size: clamp(18px, 3vw, 25px);
+        margin-top: 20px;
+    }
+
+    .translation {
+        font-size: 14px;
+    }
+
+    .right-topline {
+        top: calc(10mm + 8px);
+        left: calc(10mm + 8px);
+        right: calc(10mm + 8px);
+        gap: 8px;
+    }
+
+    .exercise-progress {
+        gap: 5px;
+    }
+
+    .exercise-progress span {
+        width: 7px;
+        height: 7px;
+    }
+
+    .page-actions {
+        left: calc(10mm + 8px);
+        bottom: calc(10mm + 8px);
+        gap: 8px;
+    }
+
+    .action-button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .action-button svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .writing-surface {
+        background-image: linear-gradient(90deg, transparent 0 24px, rgba(231, 185, 181, .82) 24px 25px, transparent 25px), repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule-step) - 1px), rgba(190, 211, 221, .82) calc(var(--rule-step) - 1px) var(--rule-step));
+    }
+}
+
+@media (max-width: 520px) {
+    .book {
+        min-height: 540px;
+        height: 94svh;
+    }
+
+    .left-page {
+        padding: 10mm;
+    }
+
+    .left-page::before {
+        left: 10mm;
+    }
+
+    .topline {
+        font-size: 10px;
+        letter-spacing: .02em;
+    }
+
+    .word {
+        font-size: clamp(36px, 8vw, 52px);
+    }
+
+    .wordline {
+        min-height: 60px;
+    }
+
+    .reading {
+        font-size: 12px;
+        padding: .1em .4em .13em;
+    }
+
+    .meaning {
+        font-size: 13px;
+    }
+
+    .sentence {
+        font-size: clamp(16px, 3.2vw, 20px);
+        line-height: 1.5;
+    }
+
+    .translation {
+        font-size: 12px;
+    }
+
+    .right-topline {
+        left: calc(10mm + 6px);
+        right: calc(10mm + 6px);
+    }
+
+    .right-folio {
+        display: none;
+    }
+
+    .page-actions {
+        left: calc(10mm + 6px);
+        bottom: calc(10mm + 6px);
+    }
+
+    .action-button {
+        width: 39px;
+        height: 39px;
+    }
+}
+
+@media (max-height: 700px) and (orientation: landscape) {
+    :root {
+        --rule-step: 28px;
+    }
+
+    .desk {
+        padding: 5px;
+    }
+
+    .book {
+        height: calc(100svh - 10px);
+        min-height: 0;
+    }
+
+    .left-page {
+        padding-top: 14px;
+        padding-bottom: 16px;
+    }
+
+    .lesson-notes {
+        margin-top: 18px;
+    }
+
+    .word {
+        font-size: 50px;
+    }
+
+    .wordline {
+        min-height: 58px;
+    }
+
+    .sentence {
+        font-size: 23px;
+        margin-top: 14px;
+    }
+
+    .translation {
+        font-size: 12px;
+    }
+
+    .right-topline {
+        top: 10px;
+    }
+
+    .action-button {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-flip-sheet {
+        transition-duration: .01ms !important;
+    }
+}
