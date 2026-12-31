@@ -29,5 +29,8 @@ try {
 
 sections[activeSpreadIndex].setAttribute("class", "spread is-active");
 sections[activeSpreadIndex].setAttribute("aria-hidden", false);
-book.append(...sections);
-book.innerHTML += `<div class="book-spine" aria-hidden="true"></div>`;
+const spine = document.createElement("div");
+spine.className = "book-spine";
+spine.setAttribute("aria-hidden", "true");
+book.replaceChildren(...sections, spine);
+book.setAttribute("aria-busy", "false");

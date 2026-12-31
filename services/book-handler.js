@@ -16,6 +16,7 @@ class NotebookSpread {
 
         this.currentExercise = 0;
         this.lessonComplete = false;
+        this.isChecking = false;
         this.drawing = false;
         this.activePointerId = null;
         this.activeStroke = null;
@@ -86,12 +87,8 @@ class NotebookSpread {
         const { width, height } = this.canvasSize();
         if (!width || !height) return;
         const exercise = exercises[this.currentExercise];
+        const shouldShowGuide = exercise.showGuide !== false;
         this.guide.replaceChildren();
-        if (exercise.showGuide === false) {
-            this.guide.style.display = 'none';
-            return;
-        }
-        this.guide.style.display = 'block';
 
         const value = exercise.guide === 'word' ? this.lesson.word : this.fullSentence();
         const isWord = exercise.guide === 'word';
@@ -166,6 +163,105 @@ class NotebookSpread {
         this.guide.setAttribute('height', String(height));
         this.guide.setAttribute('preserveAspectRatio', 'none');
         this.guide.append(text);
+        this.guide.style.display = shouldShowGuide ? 'block' : 'none';
+    }
+
+    matchesGuide() {
+        if (!this.strokes.some(stroke => stroke.points?.length)) return false;
+        const referenceText = this.guide.querySelector('text');
+        if (!referenceText) throw new Error('Không có mẫu để kiểm tra lượt luyện viết.');
+
+        const { width, height } = this.canvasSize();
+        if (!width || !height) throw new Error('Vùng viết chưa sẵn sàng để kiểm tra.');
+
+        const sampleScale = Math.min(1, 320 / Math.max(width, height));
+        const sampleWidth = Math.max(1, Math.round(width * sampleScale));
+        const sampleHeight = Math.max(1, Math.round(height * sampleScale));
+        const referenceCanvas = document.createElement('canvas');
+        referenceCanvas.width = sampleWidth;
+        referenceCanvas.height = sampleHeight;
+        const referenceContext = referenceCanvas.getContext('2d', { willReadFrequently: true });
+        if (!referenceContext) throw new Error('Không thể tạo vùng kiểm tra mẫu.');
+
+        referenceContext.scale(sampleScale, sampleScale);
+        referenceContext.fillStyle = '#000';
+        referenceContext.font = `${referenceText.getAttribute('font-weight')} ${referenceText.getAttribute('font-size')}px ${referenceText.getAttribute('font-family')}`;
+        const spans = [...referenceText.querySelectorAll('tspan')];
+        if (spans.length) {
+            for (const span of spans) {
+                referenceContext.fillText(span.textContent, Number(span.getAttribute('x')), Number(span.getAttribute('y')));
+            }
+        } else {
+            referenceContext.textAlign = referenceText.getAttribute('text-anchor') === 'middle' ? 'center' : 'left';
+            referenceContext.textBaseline = referenceText.getAttribute('dominant-baseline') === 'central' ? 'middle' : 'alphabetic';
+            referenceContext.fillText(
+                referenceText.textContent,
+                Number(referenceText.getAttribute('x')),
+                Number(referenceText.getAttribute('y'))
+            );
+        }
+
+        const writingCanvas = document.createElement('canvas');
+        writingCanvas.width = sampleWidth;
+        writingCanvas.height = sampleHeight;
+        const writingContext = writingCanvas.getContext('2d', { willReadFrequently: true });
+        if (!writingContext) throw new Error('Không thể tạo vùng kiểm tra nét viết.');
+        writingContext.drawImage(this.canvas, 0, 0, sampleWidth, sampleHeight);
+
+        const referencePixels = referenceContext.getImageData(0, 0, sampleWidth, sampleHeight).data;
+        const writingPixels = writingContext.getImageData(0, 0, sampleWidth, sampleHeight).data;
+        const pixelCount = sampleWidth * sampleHeight;
+        const referenceMask = new Uint8Array(pixelCount);
+        const writingMask = new Uint8Array(pixelCount);
+        let referenceCount = 0;
+        let writingCount = 0;
+
+        for (let pixel = 0; pixel < pixelCount; pixel++) {
+            if (referencePixels[pixel * 4 + 3] > 16) {
+                referenceMask[pixel] = 1;
+                referenceCount++;
+            }
+            if (writingPixels[pixel * 4 + 3] > 24) {
+                writingMask[pixel] = 1;
+                writingCount++;
+            }
+        }
+        if (!referenceCount) throw new Error('Không thể dựng mẫu để kiểm tra lượt luyện viết.');
+        if (!writingCount) return false;
+
+        const radius = Math.max(1, Math.round(5 * sampleScale));
+        const expandMask = mask => {
+            const expanded = new Uint8Array(mask.length);
+            for (let y = 0; y < sampleHeight; y++) {
+                for (let x = 0; x < sampleWidth; x++) {
+                    if (!mask[y * sampleWidth + x]) continue;
+                    for (let dy = -radius; dy <= radius; dy++) {
+                        const expandedY = y + dy;
+                        if (expandedY < 0 || expandedY >= sampleHeight) continue;
+                        for (let dx = -radius; dx <= radius; dx++) {
+                            const expandedX = x + dx;
+                            if (expandedX >= 0 && expandedX < sampleWidth) {
+                                expanded[expandedY * sampleWidth + expandedX] = 1;
+                            }
+                        }
+                    }
+                }
+            }
+            return expanded;
+        };
+
+        const nearbyReference = expandMask(referenceMask);
+        const nearbyWriting = expandMask(writingMask);
+        let matchedReference = 0;
+        let alignedWriting = 0;
+        for (let pixel = 0; pixel < pixelCount; pixel++) {
+            if (referenceMask[pixel] && nearbyWriting[pixel]) matchedReference++;
+            if (writingMask[pixel] && nearbyReference[pixel]) alignedWriting++;
+        }
+
+        const referenceCoverage = matchedReference / referenceCount;
+        const writingAlignment = alignedWriting / writingCount;
+        return referenceCoverage >= 0.14 && writingAlignment >= 0.3;
     }
 
     drawDot(point, width, height) {
@@ -246,6 +342,7 @@ class NotebookSpread {
 
     bindDrawingEvents() {
         this.canvas.addEventListener('pointerdown', event => {
+            if (this.isChecking) return;
             if (event.pointerType === 'mouse' && event.button !== 0) return;
             event.preventDefault();
             const now = performance.now();
@@ -307,25 +404,45 @@ class NotebookSpread {
 
     bindControls() {
         this.clearButton.addEventListener('click', () => {
+            if (this.isChecking) return;
             this.clearWriting();
             showToast('Đã xóa nét viết', 'success');
         });
         this.submitButton.addEventListener('click', () => {
-            if (this.lessonComplete) return;
-            if (this.currentExercise < exercises.length - 1) {
-                this.currentExercise += 1;
-                this.clearWriting();
-                this.renderProgress();
-                this.updateHeaderCover();
-                this.updateTraceGuide();
-                showToast('Chính xác! Đang chuyển lượt tiếp theo.', 'success');
-            } else {
-                this.lessonComplete = true;
-                this.renderProgress();
-                this.updateHeaderCover();
-                this.submitButton.disabled = true;
-                this.submitButton.style.opacity = '.55';
-                showToast('Hoàn thành cả 6 lượt luyện viết! 🌷', 'success');
+            if (this.lessonComplete || this.isChecking) return;
+            if (!this.strokes.some(stroke => stroke.points?.length)) {
+                showToast('Hãy viết trước khi nộp bài.', 'error');
+                return;
+            }
+
+            this.isChecking = true;
+            this.submitButton.disabled = true;
+            try {
+                if (!this.matchesGuide()) {
+                    showToast('Nét viết chưa khớp đủ với mẫu. Hãy thử lại.', 'error');
+                    return;
+                }
+
+                if (this.currentExercise < exercises.length - 1) {
+                    this.currentExercise += 1;
+                    this.clearWriting();
+                    this.renderProgress();
+                    this.updateHeaderCover();
+                    this.updateTraceGuide();
+                    showToast('Độ khớp với mẫu đạt ngưỡng. Đang chuyển lượt tiếp theo.', 'success');
+                } else {
+                    this.lessonComplete = true;
+                    this.renderProgress();
+                    this.updateHeaderCover();
+                    this.submitButton.style.opacity = '.55';
+                    showToast('Độ khớp với mẫu đạt ngưỡng ở cả 6 lượt! 🌷', 'success');
+                }
+            } catch (error) {
+                console.error('Không thể kiểm tra độ khớp nét viết với mẫu.', error);
+                showToast('Không thể kiểm tra bài lúc này. Vui lòng thử lại.', 'error');
+            } finally {
+                this.isChecking = false;
+                this.submitButton.disabled = this.lessonComplete;
             }
         });
     }

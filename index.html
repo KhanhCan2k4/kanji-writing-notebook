@@ -16,18 +16,36 @@
 
 <body>
   <main class="desk">
-    <div class="book" id="book"></div>
+    <div class="book" id="book" aria-busy="true">
+      <div class="book-skeleton" role="status" aria-label="Đang tải dữ liệu bài học">
+        <div class="book-skeleton-page book-skeleton-left">
+          <span class="book-skeleton-line book-skeleton-short"></span>
+          <span class="book-skeleton-line book-skeleton-title"></span>
+          <span class="book-skeleton-line book-skeleton-reading"></span>
+          <span class="book-skeleton-line book-skeleton-meaning"></span>
+          <span class="book-skeleton-line book-skeleton-sentence"></span>
+          <span class="book-skeleton-line book-skeleton-sentence book-skeleton-sentence-short"></span>
+          <span class="book-skeleton-line book-skeleton-translation"></span>
+        </div>
+        <div class="book-skeleton-page book-skeleton-right">
+          <span class="book-skeleton-line book-skeleton-writing"></span>
+          <span class="book-skeleton-line book-skeleton-writing book-skeleton-writing-short"></span>
+          <span class="book-skeleton-actions"></span>
+        </div>
+        <span class="book-skeleton-message">Đang tải bài học...</span>
+      </div>
+    </div>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/lessions.js"></script>
-  <script src="services/exercise.js"></script>
-  <script src="services/spread.html.js"></script>
-  <script src="services/load-data.js"></script>
-  <script src="services/toast.js"></script>
-  <script src="services/actions.js"></script>
-  <script src="services/book-handler.js"></script>
+  <script defer src="data/lessions.js"></script>
+  <script defer src="services/exercise.js"></script>
+  <script defer src="services/spread.html.js"></script>
+  <script defer src="services/load-data.js"></script>
+  <script defer src="services/toast.js"></script>
+  <script defer src="services/actions.js"></script>
+  <script defer src="services/book-handler.js"></script>
 </body>
 
 </html>

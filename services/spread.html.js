@@ -32,7 +32,7 @@ const SPREAD = `
                 <path d="M9 7V4h6v3" />
             </svg>
         </button>
-        <button class="action-button submit" type="button" aria-label="Nộp bài" title="Submit">
+        <button class="action-button submit" type="button" aria-label="Nộp bài, kiểm tra độ khớp hình học với mẫu" title="Kiểm tra độ khớp với mẫu">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="m5 12.5 4.2 4.2L19.5 6.5" />
                 <path d="M12 2.8a9.2 9.2 0 1 0 9.2 9.2" />

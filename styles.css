@@ -64,6 +64,161 @@ button {
     filter: drop-shadow(0 14px 28px rgba(55, 54, 46, .15));
 }
 
+.book-skeleton {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: 7px;
+    background: var(--paper);
+}
+
+.book-skeleton::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 22px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, rgba(75, 65, 48, .09), rgba(255, 255, 255, .72) 45%, rgba(75, 65, 48, .11));
+}
+
+.book-skeleton-page {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba(120, 117, 103, .13);
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(to bottom,
+            transparent 0 calc(var(--rule-step) - 1px),
+            rgba(220, 231, 236, .74) calc(var(--rule-step) - 1px) var(--rule-step));
+}
+
+.book-skeleton-left {
+    padding: 10mm 10mm 10mm 13mm;
+    border-right: 0;
+    border-radius: 7px 0 0 7px;
+}
+
+.book-skeleton-left::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 10mm;
+    width: 1px;
+    background: var(--margin);
+}
+
+.book-skeleton-right {
+    padding: 10mm;
+    border-left: 0;
+    border-radius: 0 7px 7px 0;
+}
+
+.book-skeleton-line {
+    display: block;
+    height: 13px;
+    margin: 0 0 14px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #e9e7df 25%, #f3f1eb 50%, #e9e7df 75%);
+    background-size: 200% 100%;
+    animation: book-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.book-skeleton-short {
+    width: 20%;
+    height: 9px;
+    margin-bottom: clamp(34px, 7vh, 86px);
+}
+
+.book-skeleton-title {
+    width: 58%;
+    height: clamp(42px, 5vw, 62px);
+    margin-bottom: 14px;
+}
+
+.book-skeleton-reading {
+    width: 35%;
+    height: 17px;
+    margin-bottom: 24px;
+}
+
+.book-skeleton-meaning {
+    width: 42%;
+    height: 16px;
+    margin-bottom: 34px;
+}
+
+.book-skeleton-sentence {
+    width: 90%;
+    height: 20px;
+    margin-bottom: 10px;
+}
+
+.book-skeleton-sentence-short {
+    width: 65%;
+    margin-bottom: 22px;
+}
+
+.book-skeleton-translation {
+    width: 72%;
+    height: 12px;
+}
+
+.book-skeleton-writing {
+    position: absolute;
+    top: 42%;
+    left: 17%;
+    width: 66%;
+    height: 18px;
+    opacity: .6;
+}
+
+.book-skeleton-writing-short {
+    top: calc(42% + 36px);
+    width: 48%;
+}
+
+.book-skeleton-actions {
+    position: absolute;
+    left: calc(10mm + 12px);
+    bottom: calc(10mm + 12px);
+    width: 54px;
+    height: 120px;
+    border-radius: 30px;
+    background: linear-gradient(#f2e8e2 0 45%, transparent 45% 55%, #e4eee6 55%);
+    opacity: .7;
+}
+
+.book-skeleton-message {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 18px;
+    padding: 7px 13px;
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: rgba(255, 254, 249, .94);
+    color: var(--soft-ink);
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+@keyframes book-skeleton-shimmer {
+    to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .book-skeleton-line {
+        animation: none;
+    }
+}
+
 /* Lock input during the short content reveal; the book and paper never fade. */
 .book.is-interaction-locked {
     pointer-events: none;

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive HTML Book Demo</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #e9ecef;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: #2b2d42;
+        }
+
+        /* Book Container */
+        .book {
+            position: relative;
+            width: 360px;
+            height: 480px;
+            perspective: 1500px;
+            margin-bottom: 24px;
+        }
+
+        /* Individual Sheet (Front & Back) */
+        .sheet {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.645, 0.045, 0.355, 1);
+            cursor: pointer;
+        }
+
+        .sheet.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* Page Faces */
+        .front,
+        .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            padding: 36px 30px;
+            background: #fffdf9;
+            border: 1px solid #d3cfc7;
+            border-radius: 4px 12px 12px 4px;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.04), 0 8px 20px rgba(0, 0, 0, 0.12);
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .back {
+            transform: rotateY(180deg);
+            border-radius: 12px 4px 4px 12px;
+        }
+
+        /* Hard Cover Styling */
+        .cover {
+            background: #2b2d42;
+            color: #edf2f4;
+            border: 2px solid #1d1e2c;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .cover h1 {
+            font-size: 2rem;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .cover p {
+            font-style: italic;
+            color: #8d99ae;
+        }
+
+        /* Typography & Layout */
+        h2 {
+            font-size: 1.4rem;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #d3cfc7;
+            padding-bottom: 8px;
+        }
+
+        p {
+            line-height: 1.7;
+            font-size: 1rem;
+            margin-bottom: 14px;
+        }
+
+        .page-number {
+            font-size: 0.85rem;
+            color: #8d99ae;
+            text-align: center;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 0.95rem;
+            border: none;
+            border-radius: 6px;
+            background: #2b2d42;
+            color: #fff;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #ef233c;
+        }
+
+        button:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="book" id="book">
+        <!-- Sheet 1: Front Cover & Page 1 -->
+        <div class="sheet" data-index="0">
+            <div class="front cover">
+                <h1>The Web Craft</h1>
+                <p>A Minimalist HTML Book Demo</p>
+            </div>
+            <div class="back">
+                <div>
+                    <h2>Chapter 1: Structure</h2>
+                    <p>Every digital book starts with clean semantic markup. By pairing CSS 3D transforms with simple
+                        JavaScript state, pages can turn naturally right in the browser.</p>
+                    <p>Click the page or use the buttons below to flip through the chapters.</p>
+                </div>
+                <div class="page-number">Page 1</div>
+            </div>
+        </div>
+
+        <!-- Sheet 2: Page 2 & Page 3 -->
+        <div class="sheet" data-index="1">
+            <div class="front">
+                <div>
+                    <h2>Chapter 2: Styling</h2>
+                    <p>Using <code>perspective</code> and <code>transform-style: preserve-3d</code> gives flat HTML
+                        elements depth and realistic rotation around the spine.</p>
+                    <p>Subtle box-shadows simulate the curvature of paper.</p>
+                </div>
+                <div class="page-number">Page 2</div>
+            </div>
+            <div class="back">
+                <div>
+                    <h2>Chapter 3: Interaction</h2>
+                    <p>JavaScript tracks which sheets have been turned and dynamically adjusts their
+                        <code>z-index</code> so stacked pages overlap properly in both directions.</p>
+                </div>
+                <div class="page-number">Page 3</div>
+            </div>
+        </div>
+
+        <!-- Sheet 3: Page 4 & Back Cover -->
+        <div class="sheet" data-index="2">
+            <div class="front">
+                <div>
+                    <h2>Chapter 4: Next Steps</h2>
+                    <p>You can easily extend this template by loading chapter data dynamically from a JSON file using
+                        the Fetch API, or adding keyboard arrow navigation.</p>
+                </div>
+                <div class="page-number">Page 4</div>
+            </div>
+            <div class="back cover">
+                <h1>The End</h1>
+                <p>Built with HTML, CSS & JS</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" disabled>Previous</button>
+        <span id="status">Cover</span>
+        <button id="nextBtn">Next</button>
+    </div>
+
+    <script>
+        const sheets = document.querySelectorAll('.sheet');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const statusText = document.getElementById('status');
+        let currentSheet = 0;
+
+        function updateBook() {
+            sheets.forEach((sheet, index) => {
+                if (index < currentSheet) {
+                    sheet.classList.add('flipped');
+                    sheet.style.zIndex = index + 1;
+                } else {
+                    sheet.classList.remove('flipped');
+                    sheet.style.zIndex = sheets.length - index;
+                }
+            });
+
+            prevBtn.disabled = currentSheet === 0;
+            nextBtn.disabled = currentSheet === sheets.length;
+
+            if (currentSheet === 0) statusText.textContent = 'Cover';
+            else if (currentSheet === sheets.length) statusText.textContent = 'Back Cover';
+            else statusText.textContent = `Sheet ${currentSheet} of ${sheets.length}`;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSheet < sheets.length) {
+                currentSheet++;
+                updateBook();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSheet > 0) {
+                currentSheet--;
+                updateBook();
+            }
+        });
+
+        // Allow clicking directly on sheets to flip
+        sheets.forEach((sheet, index) => {
+            sheet.addEventListener('click', () => {
+                if (index === currentSheet) {
+                    currentSheet++;
+                } else if (index === currentSheet - 1) {
+                    currentSheet--;
+                }
+                updateBook();
+            });
+        });
+
+        updateBook();
+    </script>
+</body>
+
+</html>
